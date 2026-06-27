@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N3 考前刷题 · 语法与词汇</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#2b2b2b; --sub:#6f6a60;
+    --line:#e5e0d5; --accent:#b5462f; --accent2:#3f6f5f;
+    --ok:#2f7d54; --okbg:#e7f3ec; --no:#c0392b; --nobg:#fbeaea;
+    --gold:#c9962b; --shadow:0 2px 14px rgba(60,50,30,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Yu Gothic","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    line-height:1.6;}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px;}
+  header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  h1{font-size:24px;margin:0;letter-spacing:.5px;}
+  h1 .jp{color:var(--accent);font-weight:700;}
+  .tagline{color:var(--sub);font-size:13px;margin:2px 0 22px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+  .stat{padding:16px;text-align:center;}
+  .stat .num{font-size:26px;font-weight:700;color:var(--accent2);}
+  .stat .lbl{font-size:12px;color:var(--sub);margin-top:2px;}
+  .stat.err .num{color:var(--accent);}
+  .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px;}
+  .mode{padding:20px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px;}
+  .mode:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(60,50,30,.12);border-color:#d8cfbb;}
+  .mode .mt{font-size:17px;font-weight:700;}
+  .mode .md{font-size:13px;color:var(--sub);}
+  .mode .mi{font-size:20px;}
+  .section-title{font-size:14px;color:var(--sub);font-weight:700;margin:24px 0 10px;letter-spacing:1px;}
+  .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+  .topic{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.15s;}
+  .topic:hover{border-color:var(--accent2);background:#fbfaf6;}
+  .topic .tn{font-weight:600;font-size:15px;}
+  .topic .tc{font-size:12px;color:var(--sub);background:#f0ece2;border-radius:20px;padding:2px 9px;}
+  .quizbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .progress{flex:1;height:8px;background:#e7e1d4;border-radius:6px;overflow:hidden;}
+  .progress > i{display:block;height:100%;background:var(--accent2);width:0;transition:.3s;}
+  .qmeta{font-size:13px;color:var(--sub);white-space:nowrap;}
+  .qcard{padding:26px;}
+  .qtags{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .tag{font-size:11px;padding:3px 10px;border-radius:20px;background:#f0ece2;color:var(--sub);}
+  .tag.cat{background:#eaf1ee;color:var(--accent2);font-weight:600;}
+  .qnote{font-size:13px;color:var(--sub);margin-bottom:8px;}
+  .qstem{font-size:21px;line-height:1.9;margin-bottom:22px;font-weight:500;}
+  .qstem .hl{color:var(--accent);border-bottom:2px solid var(--accent);padding:0 2px;font-weight:700;}
+  .qstem .blank{color:var(--accent2);font-weight:700;letter-spacing:2px;}
+  .qstem .star{color:var(--gold);font-weight:700;}
+  .opts{display:flex;flex-direction:column;gap:11px;}
+  .opt{padding:14px 18px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:17px;
+    display:flex;align-items:center;gap:12px;transition:.12s;background:#fff;}
+  .opt:hover{border-color:var(--accent2);background:#fbfaf6;}
+  .opt .idx{width:26px;height:26px;border-radius:50%;background:#f0ece2;color:var(--sub);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+  .opt.correct{border-color:var(--ok);background:var(--okbg);}
+  .opt.correct .idx{background:var(--ok);color:#fff;}
+  .opt.wrong{border-color:var(--no);background:var(--nobg);}
+  .opt.wrong .idx{background:var(--no);color:#fff;}
+  .opt.disabled{cursor:default;pointer-events:none;}
+  .feedback{margin-top:20px;border-radius:10px;padding:0;overflow:hidden;display:none;}
+  .feedback.show{display:block;}
+  .fb-head{padding:12px 18px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;}
+  .fb-head.ok{background:var(--okbg);color:var(--ok);}
+  .fb-head.no{background:var(--nobg);color:var(--no);}
+  .fb-body{padding:14px 18px;font-size:15px;color:#444;background:#faf8f3;}
+  .fb-body .pt{display:inline-block;background:#eef3f1;color:var(--accent2);font-size:12px;
+    padding:2px 9px;border-radius:6px;margin-bottom:8px;font-weight:600;}
+  .fb-body .src{font-size:12px;color:var(--sub);margin-top:10px;}
+  .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;}
+  .btn{border:none;border-radius:9px;padding:11px 22px;font-size:15px;cursor:pointer;font-weight:600;
+    font-family:inherit;transition:.12s;}
+  .btn.primary{background:var(--accent2);color:#fff;}
+  .btn.primary:hover{background:#345b4e;}
+  .btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line);}
+  .btn.ghost:hover{border-color:var(--accent2);color:var(--accent2);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .star-btn{background:none;border:none;cursor:pointer;font-size:22px;color:#ccc;padding:4px;}
+  .star-btn.on{color:var(--gold);}
+  .result{padding:34px;text-align:center;}
+  .result .big{font-size:46px;font-weight:800;color:var(--accent2);}
+  .result .sub{color:var(--sub);margin:6px 0 22px;}
+  .topbtns{display:flex;gap:10px;}
+  .hidden{display:none!important;}
+  .backlink{display:inline-flex;align-items:center;gap:6px;color:var(--sub);cursor:pointer;font-size:14px;margin-bottom:16px;}
+  .backlink:hover{color:var(--accent2);}
+  footer{text-align:center;color:#a99;font-size:12px;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="jp">N3</span> 考前刷题 · 语法与词汇</h1>
+  </header>
+  <p class="tagline">题源：2012–2024 历年真题解析 · 高频去重精选 · 共 <span id="totalQ">0</span> 题 · 做完即时反馈，错题自动收集</p>
+
+  <div id="home">
+    <div class="stats">
+      <div class="stat card"><div class="num" id="sDone">0</div><div class="lbl">已做题数</div></div>
+      <div class="stat card"><div class="num" id="sAcc">—</div><div class="lbl">正确率</div></div>
+      <div class="stat card err"><div class="num" id="sErr">0</div><div class="lbl">错题本</div></div>
+      <div class="stat card"><div class="num" id="sStar">0</div><div class="lbl">收藏</div></div>
+    </div>
+    <div class="modes">
+      <div class="mode card" onclick="startQuiz('all')"><div class="mi">📚</div><div class="mt">全部练习</div><div class="md">按顺序刷完整套题</div></div>
+      <div class="mode card" onclick="startQuiz('random')"><div class="mi">🎲</div><div class="mt">随机测验（20题）</div><div class="md">随机抽题，模拟检测</div></div>
+      <div class="mode card" onclick="startQuiz('mistakes')"><div class="mi">🔁</div><div class="mt">错题集</div><div class="md">只练做错过的题 <span id="errCount2"></span></div></div>
+      <div class="mode card" onclick="startQuiz('starred')"><div class="mi">⭐</div><div class="mt">收藏题</div><div class="md">复习标记过的重点题</div></div>
+    </div>
+    <div class="section-title">专题练习 · 词汇</div>
+    <div class="topics" id="vocabTopics"></div>
+    <div class="section-title">专题练习 · 语法</div>
+    <div class="topics" id="grammarTopics"></div>
+    <div style="margin-top:30px;text-align:center;">
+      <button class="btn ghost" onclick="resetProgress()">清空进度与错题本</button>
+    </div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <span class="backlink" onclick="goHome()">← 返回首页</span>
+    <div class="quizbar"><div class="progress"><i id="progFill"></i></div><div class="qmeta" id="qMeta"></div></div>
+    <div class="qcard card">
+      <div class="qtags" id="qTags"></div>
+      <div class="qnote" id="qNote"></div>
+      <div class="qstem" id="qStem"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="feedback" id="qFeedback">
+        <div class="fb-head" id="fbHead"></div>
+        <div class="fb-body" id="fbBody"></div>
+      </div>
+      <div class="qfoot">
+        <button class="star-btn" id="starBtn" onclick="toggleStar()" title="收藏">☆</button>
+        <button class="btn primary" id="nextBtn" onclick="nextQ()" disabled>下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" class="hidden">
+    <span class="backlink" onclick="goHome()">← 返回首页</span>
+    <div class="result card">
+      <div class="big" id="rScore"></div>
+      <div class="sub" id="rSub"></div>
+      <div class="topbtns" style="justify-content:center;">
+        <button class="btn primary" onclick="goHome()">回首页</button>
+        <button class="btn ghost" id="reviewErrBtn" onclick="startQuiz('mistakes')">练这次错题</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>为一诺定制 · 数据保存在本机浏览器，换设备/清缓存会重置</footer>
+</div>
+
+<script>
+const BANK = [
+{id:1,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"すみません、これ、弟が【割って】しまったんです。",options:["けって","おって","わって","さわって"],answer:2,point:"割る(わる)＝弄碎、打破",explain:"句意：不好意思，这个是弟弟打碎的。割って＝わって。干扰项：蹴って(踢)、追って(追赶)、触って(触摸)。"},
+{id:2,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"ピアノを【基本】から習いたい。",options:["きほん","しほん","ぎほん","きぼん"],answer:0,point:"基本(きほん)＝基础",explain:"句意：想从基础开始学钢琴。基本＝きほん。注意与「資本(しほん)」区分。"},
+{id:3,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"かばんを【横】にして置いてください。",options:["よこ","たて","そば","ゆか"],answer:0,point:"横(よこ)＝横",explain:"句意：请把包横着放。横＝よこ。干扰项：傍(そば旁边)、隣(となり邻近)、床(ゆか地板)。"},
+{id:4,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"今日はこの仕事の【最初】の日だ。",options:["さいしょ","さいしゅう","さいしょう","さいご"],answer:0,point:"最初(さいしょ)＝最初",explain:"句意：今天是这份工作的第一天。最初＝さいしょ。区分：最終(さいしゅう)、最小(さいしょう)。"},
+{id:5,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"昨日、山田さんに本を【返した】。",options:["かえした","かした","もどした","わかした"],answer:0,point:"返す(かえす)＝归还",explain:"句意：昨天把书还给了山田。返した＝かえした。干扰项：貸した(かした借出)、戻した(もどした返回)。"},
+{id:6,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"この【包丁】はとても切れやすい。",options:["ほうちょう","ぼうちょう","ほうてい","ぼうてい"],answer:0,point:"包丁(ほうちょう)＝菜刀",explain:"句意：这把菜刀很好用。包丁＝ほうちょう。注意清音，不要读成「ぼうちょう(防潮)」。"},
+{id:7,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"【適当】なやり方を教えてください。",options:["てきとう","ていとう","てきと","てっとう"],answer:0,point:"適当(てきとう)＝适合/适当",explain:"句意：请告诉我合适的做法。適当＝てきとう。区分：抵当(ていとう抵押)。"},
+{id:8,cat:"词汇",sub:"汉字读音",source:"2024年7月真题",note:"下线词的读音是？",stem:"部屋が狭いので、大きい【家具】は置けない。",options:["かぐ","やぐ","いえぐ","かく"],answer:0,point:"家具(かぐ)＝家具",explain:"句意：房间小，放不下大型家具。家具＝かぐ。干扰项：夜具(やぐ被褥)。"},
+{id:9,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"この問題を【といて】ください。",options:["解いて","説いて","溶いて","開いて"],answer:0,point:"解く(とく)＝解答",explain:"句意：请把这道题解出来。解いて。注意与「溶く(溶解)」「説く(说明)」区分。"},
+{id:10,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"今日は【こし】が少し痛い。",options:["腰","胸","腹","首"],answer:0,point:"腰(こし)",explain:"句意：今天腰有点痛。こし＝腰。干扰项：胸(むね)、腹(はら)、首(くび)。"},
+{id:11,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"入学式の【よくしゅう】から授業が始まる。",options:["翌週","次週","来週","昨週"],answer:0,point:"翌週(よくしゅう)＝次の週",explain:"句意：入学典礼的下一周开始上课。翌週＝よくしゅう。"},
+{id:12,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"今朝は気温が【ひくかった】ので、水が凍った。",options:["低かった","寒かった","暑かった","短かった"],answer:0,point:"低い(ひくい)",explain:"句意：今早气温很低，水冻住了。ひくかった＝低かった。注意：寒い读さむい。"},
+{id:13,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"湖はどの【ほうこう】にありますか。",options:["方向","方角","方面","方位"],answer:0,point:"方向(ほうこう)",explain:"句意：湖在哪个方向？ほうこう＝方向。注意与「方角(ほうがく方位)」区分。"},
+{id:14,cat:"词汇",sub:"汉字写法",source:"2024年7月真题",note:"假名对应的汉字是？",stem:"学校の【きそく】が少し変わったそうだ。",options:["規則","規測","基則","規律"],answer:0,point:"規則(きそく)＝规章制度",explain:"句意：听说学校的规章稍微变了。きそく＝規則。"},
+{id:15,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"野球が好きな友達の____で、私も野球に興味を持った。",options:["指定","通知","影響","申請"],answer:2,point:"影響(えいきょう)＝影响",explain:"句意：受喜欢棒球的朋友影响，我也对棒球产生了兴趣。「～の影響で」表示受……影响。"},
+{id:16,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"歌が下手なので、歌が上手な人が____。",options:["残念だ","なつかしい","うらやましい","不安だ"],answer:2,point:"うらやましい＝羡慕",explain:"句意：因为我唱歌不好，所以很羡慕唱歌好的人。"},
+{id:17,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"ゴールまで遠いので、足の痛みを____して走った。",options:["我慢","苦労","遠慮","努力"],answer:0,point:"我慢する(がまん)＝忍耐",explain:"句意：离终点还远，所以忍着脚痛跑。「我慢する」＝忍住、忍耐。"},
+{id:18,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"林さんは会議中ずっと____で、ほとんど意見を言わない。",options:["人工的","消極的","自動的","間接的"],answer:1,point:"消極的(しょうきょくてき)＝消极",explain:"句意：林先生开会时一直很消极，几乎不发表意见。"},
+{id:19,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"このバスは駅前を出て、図書館を____して美術館へ向かう。",options:["移動","経由","進行","下車"],answer:1,point:"経由(けいゆ)する＝经由、途经",explain:"句意：这辆公交从站前出发，经过图书馆驶向美术馆。「～を経由する」＝途经。"},
+{id:20,cat:"词汇",sub:"文脉规定",source:"2024年7月真题",note:"选出最适合填入____的词",stem:"あの兄弟はとても____が良く、ほとんどけんかをしない。",options:["組","間","形","仲"],answer:3,point:"仲(なか)が良い＝关系好",explain:"句意：那对兄弟关系非常好，几乎不吵架。「仲が良い」是固定搭配。"},
+{id:21,cat:"词汇",sub:"文脉规定",source:"2023年7月真题",note:"选出最适合填入____的词",stem:"来週の説明会の申し込みの____は今日の12時までだ。",options:["期限","期間","日程","日常"],answer:0,point:"期限(きげん)＝期限/截止",explain:"句意：下周说明会报名的截止时间是今天12点。「申し込みの期限」＝报名期限。"},
+{id:22,cat:"词汇",sub:"文脉规定",source:"2023年7月真题",note:"选出最适合填入____的词",stem:"外国での生活は楽しいが、ときどき故郷の料理が____なる。",options:["恋しく","親しく","苦しく","貧しく"],answer:0,point:"恋しい(こいしい)＝想念、留恋",explain:"句意：国外生活很有趣，但偶尔会想念故乡的菜。「恋しくなる」＝变得想念。"},
+{id:23,cat:"词汇",sub:"近义替换",source:"2023年7月真题",note:"与下线词意思最接近的是？",stem:"あの部屋の家具の【サイズ】を聞いてみてください。",options:["重さ","数","形","大きさ"],answer:3,point:"サイズ≈大きさ(おおきさ)",explain:"サイズ＝大小、尺寸，最接近「大きさ」。重さ(重量)、数(数目)、形(形状)均不对。"},
+{id:24,cat:"词汇",sub:"近义替换",source:"2023年7月真题",note:"与下线词意思最接近的是？",stem:"ここを【暗記して】ください。",options:["読んで","書いて","覚えて","教えて"],answer:2,point:"暗記する≈覚える",explain:"暗記する＝背诵、记住，最接近「覚える」。"},
+{id:25,cat:"词汇",sub:"近义替换",source:"2023年7月真题",note:"与下线词意思最接近的是？",stem:"伊藤さんは魚料理が【得意】だそうだ。",options:["あまり好きではない","あまり上手ではない","とても好きな","とても上手な"],answer:3,point:"得意な≈とても上手な",explain:"得意＝擅长，最接近「とても上手な」。注意：得意指能力强，不等于「好き(喜欢)」。"},
+{id:26,cat:"词汇",sub:"近义替换",source:"2023年7月真题",note:"与下线词意思最接近的是？",stem:"人にはだれでも【欠点】がある。",options:["つまらないところ","よくないところ","間違えること","忘れること"],answer:1,point:"欠点(けってん)≈よくないところ",explain:"欠点＝缺点、不足之处，最接近「よくないところ」。"},
+{id:27,cat:"词汇",sub:"近义替换",source:"2023年7月真题",note:"与下线词意思最接近的是？",stem:"大きな声で【どならないで】ください。",options:["大声で怒らないで","強く押さないで","たくさん食べないで","早く歩かないで"],answer:0,point:"怒鳴る(どなる)＝大声吼叫",explain:"どなる＝大声喊叫、吼，最接近「大声で怒らないで」。"},
+{id:28,cat:"词汇",sub:"用法",source:"2023年7月真题",note:"下列哪句「進歩」用法正确？",stem:"進歩（しんぽ）",options:["子どもがゲームばかりして、成績が進歩した。","技術が進歩して、生活が便利になった。","駅前に新しいビルが進歩している。","彼の気持ちが急に進歩した。"],answer:1,point:"進歩＝（技术/能力等）进步",explain:"「進歩」指事物向好发展，多用于技术、能力。成绩用「上がる」，建造用「建つ」，心情变化不用进歩。"},
+{id:29,cat:"词汇",sub:"用法",source:"2023年7月真题",note:"下列哪句「話しかける」用法正确？",stem:"話しかける",options:["友達と将来について話しかけた。","駅で外国人観光客に英語で話しかけられた。","大きな声で名前を話しかけた。","先生にお礼を話しかけました。"],answer:1,point:"話しかける＝（主动）搭话、攀谈",explain:"「話しかける」＝向某人开口说话、搭讪。互相商量用「話し合う」，叫名字用「呼ぶ」，对长辈说用「申し上げる」。"},
+{id:30,cat:"词汇",sub:"用法",source:"2023年7月真题",note:"下列哪句「交流」用法正确？",stem:"交流（こうりゅう）",options:["二つの川がここで交流している。","赤と青の絵の具を交流させる。","息子の学校では外国人と交流する機会が多い。","来月、新しい会社に交流する予定だ。"],answer:2,point:"交流＝（人与人）往来、交流",explain:"「交流」指人际间的往来互动。河流汇合用「合流」，颜料混合用「混ぜる」，换工作用「転職する」。"},
+{id:31,cat:"词汇",sub:"用法",source:"2023年7月真题",note:"下列哪句「渋滞」用法正确？",stem:"渋滞（じゅうたい）",options:["仕事が渋滞してなかなか終わらない。","事故で道路が渋滞して遅刻した。","棚に商品が渋滞している。","話が渋滞して結論が出ない。"],answer:1,point:"渋滞＝（交通）堵塞",explain:"「渋滞」主要指交通拥堵。工作/事情停滞用「停滞」「進まない」。"},
+{id:32,cat:"词汇",sub:"用法",source:"2023年7月真题",note:"下列哪句「にこにこ」用法正确？",stem:"にこにこ",options:["朝から雨がにこにこ降っている。","寒くて体がにこにこ震える。","緊張で心臓がにこにこする。","遊ぶ私たちを見て、祖母はにこにこ笑っていた。"],answer:3,point:"にこにこ＝笑眯眯、笑容满面",explain:"「にこにこ」形容微笑的样子。下雨用「ざあざあ」，发抖用「がたがた」，心跳用「どきどき」。"},
+{id:33,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"歌手の青山さんは海外でも人気で、アジア____各国で公演を行っている。",options:["にとって","について","にしたがって","を中心に"],answer:3,point:"～を中心に＝以……为中心",explain:"句意：以亚洲为中心，在各国演出。「～を中心に」＝以……为中心/为重点。"},
+{id:34,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"学年が上がる____、本を読む時間が減っていく。",options:["として","によって","にしたがって","のにくらべて"],answer:2,point:"～にしたがって＝随着……",explain:"句意：随着年级升高，阅读时间减少。「～にしたがって」表示随着前项变化，后项也随之变化。"},
+{id:35,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"今まで家族と____海外旅行に行ったことがないので、楽しみだ。",options:["だけは","までは","ばかり","しか"],answer:3,point:"～しか～ない＝只……",explain:"句意：至今只和家人去过海外旅行。后句有否定「ない」，与「しか」呼应，表示限定“只有”。"},
+{id:36,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"（不動産屋で）客：____、もう少し駅に近いほうがいいです。",options:["できれば","別に","せっかく","確かに"],answer:0,point:"できれば＝如果可以的话",explain:"句意：可以的话，希望离车站再近一点。「できれば」用于委婉表达愿望。"},
+{id:37,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"散歩の途中で急に雨が____、近くの喫茶店に駆け込んだ。",options:["降りそうで","降り出して","降りかけて","降り終わって"],answer:1,point:"動詞ます形＋出す＝突然开始……",explain:"句意：散步途中突然下起雨。复合动词「降り出す」＝（雨等）开始下、下起来。"},
+{id:38,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"（病院の受付で）お名前が____、診察室の前でお待ちください。",options:["呼ぶと","呼ぶまで","呼ばれると","呼ばれるまで"],answer:3,point:"～（ら）れるまで＝直到被……为止",explain:"句意：在被叫到名字之前请等候。主语是「お名前」，应用被动「呼ばれる」＋「まで(在……之前)」。"},
+{id:39,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"明日の資料は30ページも読まなければいけない____、まだ全然読んでいない。",options:["せいで","ために","のに","から"],answer:2,point:"～のに＝明明……却……",explain:"句意：明明必须读完30页，却还一点都没读。「のに」表示与预期相反、带不满语气。"},
+{id:40,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"一晩中風の音が気になって、全然____。",options:["眠りたかった","眠ろうとした","眠れなかった","眠らなくなった"],answer:2,point:"眠れない＝（可能形）睡不着",explain:"句意：一整晚被风声打扰，完全睡不着。与「全然」呼应，用可能形否定「眠れなかった」强调睡不着的状态。"},
+{id:41,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"私の夢は、いつか自分のケーキ屋を____です。",options:["開いて","開きたい","開くこと","開いた"],answer:2,point:"名词谓语句：～は～ことだ",explain:"句意：我的梦想是开一家自己的蛋糕店。主语「夢」是名词，句尾也需名词形式，故用「開くこと」。"},
+{id:42,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"（妻）雨が全然____ね。今日は出かけるのやめようか。",options:["やまないです","やみそうにない","やむに違いない","やんでもいいです"],answer:1,point:"～そうにない＝看起来不会……",explain:"句意：雨完全没有要停的样子。「やみそうにない」＝看上去不会停。"},
+{id:43,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"先輩から聞いたんだけど、駅前に新しいカフェができる____よ。",options:["らしい","そうにない","ような","ように"],answer:0,point:"～らしい＝据说/好像（客观推断）",explain:"句意：听前辈说，站前要开新咖啡馆。根据他人信息做客观推测，用「らしい」。"},
+{id:44,cat:"语法",sub:"语法形式",source:"2023年7月真题",note:"选出最适合填入____的语法",stem:"（美容院で）客：もう少し____。 店員：はい、かしこまりました。",options:["短くなりますか","短くしますか","短くしてもらえますか","短くしてあげますか"],answer:2,point:"～てもらえますか＝能（请你）帮我……吗",explain:"句意：能再帮我剪短一点吗？请求对方为自己做某事，用「～てもらえますか」。"},
+{id:45,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"家族と楽しい時間____過ごした。",options:["が","を","に","で"],answer:1,point:"時間を過ごす＝度过时间",explain:"句意：和家人度过了快乐的时光。「時間を過ごす」是固定搭配，用助词「を」。"},
+{id:46,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"彼はこの会社で運転手____働いている。",options:["として","とすると","にして","によって"],answer:0,point:"～として＝作为……",explain:"句意：他在这家公司作为司机工作。「～として」＝作为……（身份/资格）。"},
+{id:47,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"この曲を聞く____、学生時代を思い出す。",options:["ながら","たびに","うちに","まま"],answer:1,point:"～たびに＝每次……就……",explain:"句意：每次听到这首歌，就想起学生时代。「～たびに」表示每当做某事就会发生后项。"},
+{id:48,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"国へ____、何をするかはまだ決めていない。",options:["帰って","帰ったら","帰り","帰ること"],answer:1,point:"～たら＝……之后/如果……",explain:"句意：回国之后做什么还没决定。表示某动作完成后的情况，用「帰ったら」。"},
+{id:49,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"新しい服を____、気に入ったら買おう。",options:["着てみて","着ておいて","着てしまって","着たがって"],answer:0,point:"～てみる＝试着……看看",explain:"句意：试穿一下新衣服，喜欢的话就买。「着てみる」＝穿上试试看。"},
+{id:50,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"失敗することは、____悪いことではない。",options:["必ずしも","きっと","ぜひ","たぶん"],answer:0,point:"必ずしも～ない＝未必/不一定……",explain:"句意：失败未必是坏事。「必ずしも」与否定呼应，表示“不一定”。"},
+{id:51,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"（客に）どんなスポーツを____か。",options:["していますか","なさいますか","いたしますか","おりますか"],answer:1,point:"なさる＝する的尊敬语",explain:"句意：（您）做什么运动呢？对对方动作用尊敬语「なさいます」。「いたす」是自谦语，不能用于对方。"},
+{id:52,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"この祭りは昔から地元の人々によって____。",options:["続けている","続けてある","続けられている","続けさせている"],answer:2,point:"～られている＝被……（被动持续）",explain:"句意：这个庆典自古以来由当地人传承下来。「～によって～られている」表示被动且持续的状态。"},
+{id:53,cat:"语法",sub:"语法形式",source:"2024年7月真题",note:"选出最适合填入____的语法",stem:"A：このかばん、すてきだね。どこで____。",options:["買うの","買ったの","買いたいの","買おうの"],answer:1,point:"～たの？＝（过去）……的呢？",explain:"句意：这个包真好看，在哪儿买的？询问已发生的事，用过去式「買ったの」。"},
+{id:54,cat:"语法",sub:"语法形式",source:"N3常见考点",note:"选出最适合填入____的语法",stem:"毎日練習して、自転車に乗れる____。",options:["ようになった","ことになった","ようにした","ことにした"],answer:0,point:"～ようになる＝（能力/习惯）变得……",explain:"句意：每天练习，变得会骑自行车了。能力上的变化用「（可能形）＋ようになる」。"},
+{id:55,cat:"语法",sub:"语法形式",source:"N3常见考点",note:"选出最适合填入____的语法",stem:"日本語は勉強____上手になる。",options:["するほど","するまで","するなら","するうちに"],answer:0,point:"～ば～ほど＝越……越……",explain:"句意：日语越学越好。「すればするほど」＝越学越……，此处省略前半，选「するほど」。"},
+{id:56,cat:"语法",sub:"语法形式",source:"N3常见考点",note:"选出最适合填入____的语法",stem:"医者に言われた____、お酒をやめることにした。",options:["とおりに","ように","ばかりに","くせに"],answer:0,point:"～とおりに＝按照……",explain:"句意：按照医生说的，决定戒酒。「～とおりに」＝照……那样做。"},
+{id:57,cat:"语法",sub:"句子组合",source:"2024年7月真题",note:"将词组排序，选出 ★ 处应填的项",stem:"この仕事は始めた ＿① ＿② ＿★(③)＿ ＿④ 大変だ。",options:["多くて","覚えなければいけない","ことが","ばかりなので"],answer:2,point:"～たばかり＋（修饰）こと",explain:"句意：这工作刚开始，要记的东西很多，很辛苦。正确排序为：始めた[ばかりなので][覚えなければいけない]★[ことが][多くて]。★处＝「ことが」。"},
+{id:58,cat:"语法",sub:"句子组合",source:"2024年7月真题",note:"将词组排序，选出 ★ 处应填的项",stem:"＿① ＿★(②)＿ ＿③ ＿④ と思った。",options:["きれいな","なんて","眺め","んだろう"],answer:0,point:"なんて～んだろう＝多么……啊",explain:"句意：（我）感叹这是多么美的景色啊。正确排序：[なんて]★[きれいな][眺め][んだろう]。★处＝「きれいな」。"},
+{id:59,cat:"语法",sub:"句子组合",source:"2024年7月真题",note:"将词组排序，选出 ★ 处应填的项",stem:"＿① ＿② ＿★(③)＿ ＿④ 。",options:["結婚するんだ","って","と","受付の林さん"],answer:0,point:"～と結婚する＋んだって(传闻)",explain:"句意：听说他和前台的小林结婚了。正确排序：[受付の林さん][と]★[結婚するんだ][って]。★处＝「結婚するんだ」。"},
+{id:60,cat:"语法",sub:"句子组合",source:"2024年7月真题",note:"将词组排序，选出 ★ 处应填的项",stem:"階段を ＿① ＿★(②)＿ ＿③ ＿④ するといい。",options:["とか","歩く","使う","スピードを速く"],answer:0,point:"～とか～とか＝……啦……啦（列举）",explain:"句意：比如走楼梯啦、加快步速啦之类的。正确排序：階段を[使う]★[とか][歩く][スピードを速く]。★处＝「とか」。"},
+{id:61,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"【美しい】曲を聞いて、思わず涙が出た。",options:["うつくしい","なつかしい","かなしい","さびしい"],answer:0,point:"美しい(うつくしい)＝美丽的",explain:"句意：听了优美的曲子，不禁落泪。干扰项：懐かしい(怀念)、悲しい(悲伤)、寂しい(寂寞)。"},
+{id:62,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"100年後の世界を【想像】するのは難しい。",options:["そうぞう","しょうぞう","そうしょう","しょうそう"],answer:0,point:"想像(そうぞう)＝想象",explain:"句意：很难想象100年后的世界。注意「想」读そう、「像」读ぞう。"},
+{id:63,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"門の前に【汚れた】傘が置いてあった。",options:["よごれた","やぶれた","ぬれた","おれた"],answer:0,point:"汚れる(よごれる)＝弄脏",explain:"句意：门前放着一把弄脏的伞。干扰项：破れた(破)、濡れた(湿)、折れた(折断)。"},
+{id:64,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"【朝食】の時間は何時ですか。",options:["ちょうしょく","ひるしょく","しゅうしょく","しょうしょく"],answer:0,point:"朝食(ちょうしょく)＝早餐",explain:"句意：早餐时间是几点？区分：昼食(ちゅうしょく)、就職(しゅうしょく)。"},
+{id:65,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"昨日から【首】が痛い。",options:["かた","くび","こし","のど"],answer:1,point:"首(くび)＝脖子",explain:"句意：从昨天起脖子就疼。干扰项：肩(かた)、腰(こし)、喉(のど)。"},
+{id:66,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"三年前に大学を【卒業】した。",options:["そつぎょう","そつぎょ","しゅうぎょう","しゅつぎょう"],answer:0,point:"卒業(そつぎょう)＝毕业",explain:"句意：三年前从大学毕业。注意长音「ぎょう」。"},
+{id:67,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"びんのふたを【固く】閉めた。",options:["かるく","ゆるく","きつく","かたく"],answer:3,point:"固い(かたい)＝紧、硬",explain:"句意：把瓶盖拧紧了。干扰项：軽く(かるく)、緩く(ゆるく)、きつく(紧、吃力)。"},
+{id:68,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"このお知らせをみんなに【配って】ください。",options:["だまって","もらって","はらって","くばって"],answer:3,point:"配る(くばる)＝分发",explain:"句意：请把这个通知发给大家。干扰项：黙って(沉默)、貰って(收下)、払って(支付)。"},
+{id:69,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"新しい道路がもうすぐ【完成】するそうだ。",options:["かんせい","けんせつ","かんぜん","けんちく"],answer:0,point:"完成(かんせい)",explain:"句意：听说新道路就要完工了。区分：建設(けんせつ)、完全(かんぜん)、建築(けんちく)。"},
+{id:70,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"ここからたくさんの【島】が見える。",options:["ほし","とり","しま","うま"],answer:2,point:"島(しま)＝岛",explain:"句意：从这里能看到很多岛。干扰项：星(ほし)、鳥(とり)、馬(うま)。"},
+{id:71,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"バスがなかなか来なくて【困って】いる。",options:["まよって","こまって","おこって","うたがって"],answer:1,point:"困る(こまる)＝为难",explain:"句意：公交车迟迟不来，很为难。干扰项：迷って(迷惑)、怒って(生气)、疑って(怀疑)。"},
+{id:72,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"この店は【平日】の夜8時まで営業している。",options:["へいじつ","へいにち","びょうじつ","へいび"],answer:0,point:"平日(へいじつ)＝平日",explain:"句意：这家店平日营业到晚上8点。区分：本日(ほんじつ)。"},
+{id:73,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"ここは【汚い】から、ほかの場所に行こう。",options:["せまい","くさい","きたない","うるさい"],answer:2,point:"汚い(きたない)＝脏",explain:"句意：这里太脏了，去别的地方吧。干扰项：狭い(せまい)、臭い(くさい)、うるさい(吵)。"},
+{id:74,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"【商品】に傷がないか確認する。",options:["しょうひん","せいひん","しなもの","しょうもの"],answer:0,point:"商品(しょうひん)",explain:"句意：确认商品有没有瑕疵。区分：製品(せいひん)。"},
+{id:75,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"まだ【冷えて】いないので、もう少し待ってください。",options:["もえて","ひえて","にえて","うえて"],answer:1,point:"冷える(ひえる)＝变凉",explain:"句意：还没凉，请再等一下。干扰项：燃えて(燃烧)、煮えて(煮熟)、植えて(栽种)。"},
+{id:76,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"体調が悪いので【早退】した。",options:["そうたい","さいたい","そうだい","しょうたい"],answer:0,point:"早退(そうたい)",explain:"句意：身体不舒服，早退了。"},
+{id:77,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"【転んだ】ときに時計を壊したようだ。",options:["はこんだ","ふんだ","ころんだ","つつんだ"],answer:2,point:"転ぶ(ころぶ)＝跌倒",explain:"句意：摔倒时好像把表弄坏了。干扰项：運んだ(搬运)、踏んだ(踩)、包んだ(包)。"},
+{id:78,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"今日の授業の【主要】なテーマは二つだ。",options:["しゅよう","じゅよう","しゅうよう","しゅよ"],answer:0,point:"主要(しゅよう)",explain:"句意：今天课的主要主题有两个。区分：需要(じゅよう)。"},
+{id:79,cat:"词汇",sub:"汉字读音",source:"2017·7真题",note:"下线词的读音是？",stem:"今でも時々【過去】のことを思い出す。",options:["かこ","かきょ","かこう","がこ"],answer:0,point:"過去(かこ)＝过去",explain:"句意：现在偶尔还会想起过去的事。"},
+{id:80,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"洗濯物が多くて、【干す】のに時間がかかった。",options:["わたす","もどす","のばす","ほす"],answer:3,point:"干す(ほす)＝晾晒",explain:"句意：要洗的衣服多，晾衣服花了不少时间。干扰项：渡す(交付)、戻す(返还)、伸ばす(拉伸)。"},
+{id:81,cat:"词汇",sub:"汉字读音",source:"2015·7真题",note:"下线词的读音是？",stem:"大学で【経営】学を学んでいる。",options:["けいえい","けいざい","きょうえい","けいえ"],answer:0,point:"経営(けいえい)＝经营",explain:"句意：在大学学经营学。区分：経済(けいざい)。"},
+{id:82,cat:"词汇",sub:"汉字读音",source:"2012·7真题",note:"下线词的读音是？",stem:"汗を【流して】運動したので、お風呂に入った。",options:["ながして","おとして","けして","かえして"],answer:0,point:"流す(ながす)＝流、冲",explain:"句意：运动出了汗，所以洗了澡。「汗を流す」是固定搭配。"},
+{id:83,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"約束を【まもる】ことは大切だ。",options:["守る","要る","取る","知る"],answer:0,point:"守る(まもる)＝遵守",explain:"句意：遵守约定很重要。"},
+{id:84,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"これから友達と旅行のことを【そうだん】する。",options:["相談","想談","相段","想段"],answer:0,point:"相談(そうだん)＝商量",explain:"句意：接下来要和朋友商量旅行的事。"},
+{id:85,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"自分の体力には【じしん】がある。",options:["自信","自身","自進","自心"],answer:0,point:"自信(じしん)＝信心",explain:"句意：对自己的体力有自信。注意与「自身(本身)」区分。"},
+{id:86,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"電子レンジで牛乳を【あたためた】。",options:["温めた","暖めた","熱めた","湿めた"],answer:0,point:"温める(あたためる)＝加热",explain:"句意：用微波炉加热了牛奶。食物/液体加热用「温める」。"},
+{id:87,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"この製品の【げんりょう】はすべて輸入品だ。",options:["原料","材料","原科","材科"],answer:0,point:"原料(げんりょう)",explain:"句意：这个产品的原料都是进口的。"},
+{id:88,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"これからテストの【せいかい】を発表します。",options:["正解","正回","政解","正快"],answer:0,point:"正解(せいかい)＝正确答案",explain:"句意：现在公布测试的正确答案。"},
+{id:89,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"先生の話を聞いてリサイクルに【かんしん】を持った。",options:["関心","感心","関新","感新"],answer:0,point:"関心(かんしん)＝兴趣、关注",explain:"句意：听了老师的话，对回收利用产生了兴趣。注意与「感心(佩服)」区分。"},
+{id:90,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"そのボールを【なげて】ください。",options:["投げて","授げて","役げて","没げて"],answer:0,point:"投げる(なげる)＝投、扔",explain:"句意：请把那个球投出去。"},
+{id:91,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"故障の【げんいん】はまだ分からない。",options:["原因","原困","源因","願因"],answer:0,point:"原因(げんいん)",explain:"句意：故障的原因还不清楚。"},
+{id:92,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"兄はデパートに【つとめて】いる。",options:["勤めて","努めて","勧めて","務めて"],answer:0,point:"勤める(つとめる)＝工作、任职",explain:"句意：哥哥在百货商店工作。注意与「勧める(すすめる推荐)」「努める(努力)」区分。"},
+{id:93,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"給料が上がることを【きたい】している。",options:["期待","期持","基待","規待"],answer:0,point:"期待(きたい)",explain:"句意：期待着加薪。"},
+{id:94,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"昨日は【ずつう】がひどくて家で寝ていた。",options:["頭痛","頭通","豆痛","頭病"],answer:0,point:"頭痛(ずつう)＝头痛",explain:"句意：昨天头很痛，在家躺着。"},
+{id:95,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"子どもが公園でいろいろな形の【は】を集めた。",options:["葉","草","菜","芽"],answer:0,point:"葉(は)＝叶子",explain:"句意：孩子在公园收集了各种形状的树叶。干扰项：草(くさ)、菜(な)、芽(め)。"},
+{id:96,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"銀行にお金を【あずけて】きた。",options:["預けて","貯けて","借けて","貸けて"],answer:0,point:"預ける(あずける)＝存放、寄存",explain:"句意：去银行存了钱。"},
+{id:97,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"この【しゅうかんし】が今いちばん売れている。",options:["週刊誌","週間誌","週刊紙","週間紙"],answer:0,point:"週刊誌(しゅうかんし)＝周刊杂志",explain:"句意：这本周刊杂志现在卖得最好。"},
+{id:98,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"道路が混む問題の【かいけつ】には時間がかかる。",options:["解決","解快","解結","介決"],answer:0,point:"解決(かいけつ)",explain:"句意：解决道路拥堵问题需要时间。"},
+{id:99,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"二つの製品を【ひかく】して選ぶ。",options:["比較","比格","比交","北較"],answer:0,point:"比較(ひかく)＝比较",explain:"句意：比较两个产品后再选。"},
+{id:100,cat:"词汇",sub:"汉字写法",source:"2015·7真题",note:"假名对应的汉字是？",stem:"虫の形と色を【かんさつ】して記録した。",options:["観察","観査","観祭","勧察"],answer:0,point:"観察(かんさつ)",explain:"句意：观察虫子的形状和颜色并记录。区分：観光(かんこう)。"},
+{id:101,cat:"词汇",sub:"汉字写法",source:"2017·7真题",note:"假名对应的汉字是？",stem:"この荷物は配送のとき東京を【けいゆ】する。",options:["経由","径由","経田","軽由"],answer:0,point:"経由(けいゆ)＝经由",explain:"句意：这件行李配送时要经过东京。"},
+{id:102,cat:"词汇",sub:"汉字写法",source:"2012·7真题",note:"假名对应的汉字是？",stem:"就職活動で先輩の会社を【ほうもん】した。",options:["訪問","訪間","訪門","放問"],answer:0,point:"訪問(ほうもん)＝拜访",explain:"句意：为了求职，拜访了学长的公司。"},
+{id:103,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"外で食べるとお金がかかるので、あまり____しない。",options:["食器","試食","食欲","外食"],answer:3,point:"外食(がいしょく)する＝在外面吃饭",explain:"句意：在外面吃花钱，所以不常在外吃。"},
+{id:104,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"昨日の試合は一点の____で勝った。",options:["引","比","差","別"],answer:2,point:"差(さ)＝差距",explain:"句意：昨天以一分之差取胜。「一点の差」＝一分之差。"},
+{id:105,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"寝坊しないように、目覚まし時計を2つ____して寝た。",options:["ストップ","セット","キャンセル","スタート"],answer:1,point:"セットする＝设置、调好",explain:"句意：为了不睡过头，设了两个闹钟才睡。「セットする」＝设定。"},
+{id:106,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"佐藤さんは____が強く、何度失敗してもあきらめない。",options:["意志","期待","努力","希望"],answer:0,point:"意志(いし)＝意志、决心",explain:"句意：佐藤意志坚强，失败多少次都不放弃。「意志が強い」是固定搭配。"},
+{id:107,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"先輩の試合を____しに、友達と一緒に行った。",options:["参加","指導","応援","競争"],answer:2,point:"応援(おうえん)する＝助威、声援",explain:"句意：和朋友一起去给学长的比赛加油。"},
+{id:108,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"先生に頼んで、レポートの締め切りを一日____もらった。",options:["移して","延ばして","直して","取り替えて"],answer:1,point:"延ばす(のばす)＝推迟、延长",explain:"句意：求老师把报告截止日推迟了一天。「期限を延ばす」＝推迟期限。"},
+{id:109,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"孫たちの乗った車が見えなくなるまで、手を____。",options:["たたいた","握った","触った","振った"],answer:3,point:"手を振る(ふる)＝挥手",explain:"句意：挥手目送，直到孙子们的车看不见。「手を振る」＝挥手。"},
+{id:110,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"今年の新入生で、留学を考えている____は約30%だ。",options:["平均","割合","数字","計算"],answer:1,point:"割合(わりあい)＝比例",explain:"句意：今年新生中考虑留学的比例约30%。"},
+{id:111,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"だれにも見られないように、日記を机の奥に____。",options:["捨てて","埋めて","隠して","加えて"],answer:2,point:"隠す(かくす)＝藏起来",explain:"句意：为了不被看到，把日记藏在书桌深处。"},
+{id:112,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"弟は「ぼくのケーキのほうが小さい」と____を言った。",options:["けち","けんか","文句","命令"],answer:2,point:"文句(もんく)を言う＝抱怨、发牢骚",explain:"句意：弟弟抱怨说我的蛋糕比较小。「文句を言う」＝抱怨。"},
+{id:113,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"資料を新しいものから古いものへ____に並べてください。",options:["間隔","順番","前後","時差"],answer:1,point:"順番(じゅんばん)＝顺序",explain:"句意：请把资料按从新到旧的顺序排列。"},
+{id:114,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"旅行の前日にけがをして、予約を____した。",options:["キャンセル","カット","オープン","チェックアウト"],answer:0,point:"キャンセル＝取消",explain:"句意：旅行前一天受伤，取消了预约。「予約をキャンセルする」＝取消预约。"},
+{id:115,cat:"词汇",sub:"文脉规定",source:"2015·7真题",note:"选出最适合填入____的词",stem:"疲れたときは、____のあるものを食べて休もう。",options:["影響","食欲","健康","栄養"],answer:3,point:"栄養(えいよう)＝营养",explain:"句意：累的时候吃点有营养的东西休息吧。「栄養がある」＝有营养。"},
+{id:116,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"店がアルバイトの広告を出したら、学生が何人か____に来た。",options:["注文","応募","交流","予約"],answer:1,point:"応募(おうぼ)＝应聘、报名",explain:"句意：店里贴了招聘广告，来了几个学生应聘。"},
+{id:117,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"池の____に大きな石が沈んでいる。",options:["壁","裏","底","周り"],answer:2,point:"底(そこ)＝底部",explain:"句意：池底沉着一块大石头。"},
+{id:118,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"出張は月によって違うが、____すると月2回くらいだ。",options:["平均","割合","共通","中間"],answer:0,point:"平均(へいきん)する＝平均",explain:"句意：出差因月而异，平均下来一个月2次左右。"},
+{id:119,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"電車やバスの中では、____を守って静かにしよう。",options:["マナー","メニュー","スピード","アイデア"],answer:0,point:"マナー＝礼仪、规矩",explain:"句意：在电车和公交里要守礼仪、保持安静。"},
+{id:120,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"このやり方とそのやり方には____がある。",options:["弱点","欠点","共通点","問題点"],answer:2,point:"共通点(きょうつうてん)＝共同点",explain:"句意：这种做法和那种做法有共同点。"},
+{id:121,cat:"词汇",sub:"文脉规定",source:"2012·7真题",note:"选出最适合填入____的词",stem:"大勢の前で話すときは、いつも____する。",options:["緊張","成長","主張","出張"],answer:0,point:"緊張(きんちょう)する＝紧张",explain:"句意：在很多人面前讲话时总是紧张。区分：出張(出差)、主張(主张)。"},
+{id:122,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"駅前の道路が混む問題を____するために、道を広くする工事をしている。",options:["回収","解決","修理","中止"],answer:1,point:"解決(かいけつ)する＝解决",explain:"句意：为解决站前道路拥堵，正在施工拓宽道路。"},
+{id:123,cat:"词汇",sub:"文脉规定",source:"2024·7真题",note:"选出最适合填入____的词",stem:"試験の結果は来週、メールで____します。",options:["通知","指定","影響","申請"],answer:0,point:"通知(つうち)する＝通知",explain:"句意：考试结果下周用邮件通知。"},
+{id:124,cat:"词汇",sub:"文脉规定",source:"2017·7真题",note:"选出最适合填入____的词",stem:"駅前のスーパーには____な野菜が売っている。",options:["新鮮","新作","新入","先進"],answer:0,point:"新鮮(しんせん)＝新鲜",explain:"句意：站前超市卖新鲜的蔬菜。"},
+{id:125,cat:"词汇",sub:"文脉规定",source:"历年高频",note:"选出最适合填入____的词",stem:"一日中家にいて、することがなくて____だった。",options:["退屈","我慢","遠慮","迷惑"],answer:0,point:"退屈(たいくつ)＝无聊",explain:"句意：一整天在家没事做，很无聊。"},
+{id:126,cat:"词汇",sub:"近义替换",source:"2012·7真题",note:"与下线词意思最接近的是？",stem:"このやり方には【共通点】が多い。",options:["悪いところ","いいところ","違うところ","同じところ"],answer:3,point:"共通点≈同じところ",explain:"共通点＝共同之处，最接近「同じところ」。"},
+{id:127,cat:"词汇",sub:"近义替换",source:"2012·7真题",note:"与下线词意思最接近的是？",stem:"みんなで書類を【整理した】。",options:["数えた","片付けた","運んだ","探した"],answer:1,point:"整理する≈片付ける",explain:"整理＝整理收拾，最接近「片付けた」。"},
+{id:128,cat:"词汇",sub:"近义替换",source:"2012·7真题",note:"与下线词意思最接近的是？",stem:"このことは【内緒にして】ください。",options:["だれにも話さないで","いろいろな人に話して","早く忘れて","忘れないで"],answer:0,point:"内緒にする＝保密",explain:"内緒にする＝保密、不告诉别人，最接近「だれにも話さないで」。"},
+{id:129,cat:"词汇",sub:"近义替换",source:"2012·7真题",note:"与下线词意思最接近的是？",stem:"このCDの中で、いちばん【気に入っている】歌だ。",options:["人気がある","よく覚えている","好きな","楽しい"],answer:2,point:"気に入っている≈好きな",explain:"気に入る＝喜欢、中意，最接近「好きな」。"},
+{id:130,cat:"词汇",sub:"近义替换",source:"2012·7真题",note:"与下线词意思最接近的是？",stem:"田中君は【ぜったいに】来ると思った。",options:["すぐに","たぶん","かならず","あとから"],answer:2,point:"ぜったいに≈かならず",explain:"絶対に＝一定、肯定，最接近「かならず」。注意：たぶん是“大概”，程度不够。"},
+{id:131,cat:"词汇",sub:"近义替换",source:"2015·7真题",note:"与下线词意思最接近的是？",stem:"部長にはもう【全部】報告しました。",options:["最初に","すべて","もう","だいたい"],answer:1,point:"全部≈すべて",explain:"全部＝全部，最接近「すべて」。"},
+{id:132,cat:"词汇",sub:"近义替换",source:"2015·7真题",note:"与下线词意思最接近的是？",stem:"ほかに【手段】はないだろうか。",options:["アイデア","サービス","やり方","お知らせ"],answer:2,point:"手段≈やり方",explain:"手段＝方法、手段，最接近「やり方」。"},
+{id:133,cat:"词汇",sub:"近义替换",source:"2015·7真题",note:"与下线词意思最接近的是？",stem:"薬を飲んだら、【次第に】熱が下がった。",options:["すぐに","どんどん","やっと","少しずつ"],answer:3,point:"次第に≈少しずつ",explain:"次第に＝渐渐地、慢慢地，最接近「少しずつ」。"},
+{id:134,cat:"词汇",sub:"近义替换",source:"2017·7真题",note:"与下线词意思最接近的是？",stem:"山下さんは【逆の】方向へ歩いて行った。",options:["中の","外の","反対の","奥の"],answer:2,point:"逆≈反対",explain:"逆＝相反，最接近「反対の」。"},
+{id:135,cat:"词汇",sub:"近义替换",source:"2017·7真题",note:"与下线词意思最接近的是？",stem:"みんな木村さんの話を【信じている】。",options:["面白いと思っている","つまらないと思っている","本当だと思っている","うそだと思っている"],answer:2,point:"信じる≈本当だと思う",explain:"信じる＝相信，最接近「本当だと思っている」。"},
+{id:136,cat:"词汇",sub:"近义替换",source:"2017·7真题",note:"与下线词意思最接近的是？",stem:"今日の実験は、ここで【おしまいにします】。",options:["終わりにします","始めます","簡単にします","続けます"],answer:0,point:"おしまいにする≈終わりにする",explain:"おしまい＝结束，最接近「終わりにします」。"},
+{id:137,cat:"词汇",sub:"近义替换",source:"2017·7真题",note:"与下线词意思最接近的是？",stem:"【まぶしくて】、看板の字が見えない。",options:["小さすぎて","暗すぎて","薄すぎて","光が強すぎて"],answer:3,point:"まぶしい＝刺眼",explain:"まぶしい＝光太强、刺眼，最接近「光が強すぎて」。"},
+{id:138,cat:"词汇",sub:"近义替换",source:"2015·7真题",note:"与下线词意思最接近的是？",stem:"あの兄弟は顔が【そっくり】だ。",options:["よく似ている","全然違う","とても大きい","少し変だ"],answer:0,point:"そっくり≈よく似ている",explain:"そっくり＝一模一样，最接近「よく似ている」。"},
+{id:139,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"レポートは【だいたい】できた。",options:["ほとんど","まったく","やっと","まだ"],answer:0,point:"だいたい≈ほとんど",explain:"だいたい＝大致、差不多，最接近「ほとんど」。"},
+{id:140,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"本が届いたので、【さっそく】読み始めた。",options:["ゆっくり","すぐに","やっと","たまに"],answer:1,point:"さっそく≈すぐに",explain:"さっそく＝立刻、马上，最接近「すぐに」。"},
+{id:141,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"私は【たまに】映画を見に行く。",options:["毎日","よく","ときどき","ぜんぜん"],answer:2,point:"たまに≈ときどき",explain:"たまに＝偶尔，最接近「ときどき」。"},
+{id:142,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"私は料理が【苦手】だ。",options:["嫌いだ","下手だ","忙しい","好きだ"],answer:1,point:"苦手だ≈上手ではない",explain:"苦手＝不擅长，最接近「下手だ」。注意：苦手未必是“讨厌”。"},
+{id:143,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"昨夜は【ぐっすり】眠れた。",options:["よく","少し","あまり","全然"],answer:0,point:"ぐっすり≈よく(眠る)",explain:"ぐっすり眠る＝睡得香，最接近「よく眠れた」。"},
+{id:144,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"試合に負けて【がっかりした】。",options:["びっくりした","失望した","安心した","感動した"],answer:1,point:"がっかりする≈失望する",explain:"がっかり＝失望，最接近「失望した」。"},
+{id:145,cat:"词汇",sub:"近义替换",source:"历年高频",note:"与下线词意思最接近的是？",stem:"そろそろ電車が来る【時間だ】。",options:["もう過ぎた時間","もうすぐの時間","ずっと先の時間","昨日の時間"],answer:1,point:"そろそろ＝就要、差不多到时候",explain:"そろそろ＝时间快到了，最接近「もうすぐの時間」。"},
+{id:146,cat:"词汇",sub:"用法",source:"2012·7真题",note:"下列哪句「緊張」用法正确？",stem:"緊張（きんちょう）",options:["大事な試験の前で、とても緊張した。","部屋の温度が緊張していて寒い。","彼は緊張な性格で、よく怒る。","二つの意見が緊張して決まらない。"],answer:0,point:"緊張＝（心情）紧张",explain:"「緊張」指心理上的紧张。意见对立用「対立」。"},
+{id:147,cat:"词汇",sub:"用法",source:"2012·7真题",note:"下列哪句「通り過ぎる」用法正确？",stem:"通り過ぎる（とおりすぎる）",options:["考え事をしていて、降りる駅を通り過ぎてしまった。","友達と将来について通り過ぎた。","古くなった牛乳を通り過ぎた。","試験に通り過ぎてうれしい。"],answer:0,point:"通り過ぎる＝经过、错过（地点）",explain:"「通り過ぎる」指经过、走过头。考试合格用「受かる/合格する」。"},
+{id:148,cat:"词汇",sub:"用法",source:"2012·7真题",note:"下列哪句「訪問」用法正确？",stem:"訪問（ほうもん）",options:["就職活動で、先輩の会社を訪問した。","荷物を友達の家に訪問した。","夏休みに海へ訪問して泳いだ。","友達を駅まで訪問した。"],answer:0,point:"訪問＝拜访（人/单位）",explain:"「訪問」指拜访。送东西用「届ける」，去海边用「行く」，接人用「迎える」。"},
+{id:149,cat:"词汇",sub:"用法",source:"2012·7真题",note:"下列哪句「翻訳」用法正确？",stem:"翻訳（ほんやく）",options:["この小説は十以上の言語に翻訳されている。","部屋の電気を翻訳して消した。","数字を全部翻訳して計算した。","会議の予定を来週に翻訳した。"],answer:0,point:"翻訳＝翻译（语言）",explain:"「翻訳」指语言文字的翻译。"},
+{id:150,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「預ける」用法正确？",stem:"預ける（あずける）",options:["ホテルに着いたら、まず荷物をフロントに預けた。","図書館で本を預けて借りた。","棚にコップを預けて並べた。","引き出しに書類を預けて入れた。"],answer:0,point:"預ける＝寄存、托付",explain:"「預ける」指把东西托付/寄存给别人保管。放置用「置く」，收纳用「しまう」。"},
+{id:151,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「新鮮」用法正确？",stem:"新鮮（しんせん）",options:["この店は朝とれた新鮮な魚を売っている。","駅前に新鮮なビルが建った。","彼は新鮮な性格で明るい。","新鮮な技術を使った製品だ。"],answer:0,point:"新鮮＝（食物等）新鲜",explain:"「新鮮」多用于食物。新建用「新しい」，最新技术用「最新」。"},
+{id:152,cat:"词汇",sub:"用法",source:"2015·7真题",note:"下列哪句「清潔」用法正确？",stem:"清潔（せいけつ）",options:["この旅館は古いが、部屋が清潔で気持ちがいい。","彼は清潔にお金を使う。","試験の点数が清潔だった。","空が清潔に晴れている。"],answer:0,point:"清潔＝干净、洁净",explain:"「清潔」指卫生、干净（多用于环境、衣物）。"},
+{id:153,cat:"词汇",sub:"用法",source:"2015·7真题",note:"下列哪句「混ぜる」用法正确？",stem:"混ぜる（まぜる）",options:["赤と白の絵の具を混ぜて、ピンクを作った。","友達と意見を混ぜて話し合った。","二つの会社を混ぜて一つにした。","駅で友達と混ぜて待ち合わせた。"],answer:0,point:"混ぜる＝搅拌、混合（物质）",explain:"「混ぜる」指把物质掺和。公司合并用「合併する」。"},
+{id:154,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「引き受ける」用法正确？",stem:"引き受ける（ひきうける）",options:["先輩に頼まれた仕事を引き受けた。","新しい知識を引き受けて勉強した。","落ちたゴミを引き受けて捨てた。","駅で荷物を引き受けて持った。"],answer:0,point:"引き受ける＝承接、接受（任务）",explain:"「引き受ける」指接下、承担工作或责任。吸收知识用「取り入れる」，收下东西用「受け取る」。"},
+{id:155,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「滞在」用法正确？",stem:"滞在（たいざい）",options:["仕事で1週間ほど東京に滞在する予定だ。","事故で道路が滞在して動かない。","部屋に滞在しているゴミを捨てた。","仕事が滞在してなかなか進まない。"],answer:0,point:"滞在＝逗留、停留（在某地）",explain:"「滞在」指在某地停留、旅居。交通堵塞用「渋滞」，事情停滞用「停滞」。"},
+{id:156,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「どきどき」用法正确？",stem:"どきどき",options:["面接の順番を待つ間、胸がどきどきしていた。","寒くて体がどきどき震えた。","朝から雨がどきどき降っている。","古い時計がどきどき音を立てる。"],answer:0,point:"どきどき＝（心跳）扑通扑通",explain:"「どきどき」形容心跳加速。发抖用「がたがた」，下雨用「ざあざあ」。"},
+{id:157,cat:"词汇",sub:"用法",source:"2017·7真题",note:"下列哪句「枯れる」用法正确？",stem:"枯れる（かれる）",options:["水をやるのを忘れて、庭の花が枯れてしまった。","火が強すぎてパンが枯れた。","氷が枯れて水になった。","古いおもちゃが枯れて動かない。"],answer:0,point:"枯れる＝（植物）枯萎",explain:"「枯れる」指植物枯萎。烤糊用「焦げる」，融化用「溶ける」，坏掉用「壊れる」。"},
+{id:158,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「申し込む」用法正确？",stem:"申し込む（もうしこむ）",options:["インターネットでセミナーに申し込んだ。","友達にお礼を申し込んだ。","落とした財布を申し込んだ。","部屋の電気を申し込んで消した。"],answer:0,point:"申し込む＝报名、申请",explain:"「申し込む」指报名、申请（活动、比赛等）。"},
+{id:159,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「受け取る」用法正确？",stem:"受け取る（うけとる）",options:["宅配便の荷物を受け取った。","駅まで友達を受け取りに行った。","ボールを高く受け取って投げた。","部屋をきれいに受け取った。"],answer:0,point:"受け取る＝收下、领取",explain:"「受け取る」指接收、领取（东西）。接人用「迎える」。"},
+{id:160,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「似合う」用法正确？",stem:"似合う（にあう）",options:["その青いシャツは、あなたによく似合う。","二つの色が似合って一つになった。","兄と弟は顔が似合っている。","時間と場所が似合わなくて会えなかった。"],answer:0,point:"似合う＝（衣着等）相称、合适",explain:"「似合う」指与人相配、好看。长得像用「似ている」，时间不合用「合わない」。"},
+{id:161,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「あきらめる」用法正确？",stem:"あきらめる",options:["雨が強くなったので、出かけるのをあきらめた。","約束の時間をあきらめて変えた。","難しい問題をあきらめて解いた。","古い服をあきらめて捨てた。"],answer:0,point:"あきらめる＝放弃",explain:"「あきらめる」指放弃念头/打算。"},
+{id:162,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「比べる」用法正确？",stem:"比べる（くらべる）",options:["二つの店の値段を比べてから買った。","友達と将来について比べて話した。","部屋をきれいに比べた。","荷物を棚に比べて置いた。"],answer:0,point:"比べる＝比较",explain:"「比べる」指对比、比较两者。"},
+{id:163,cat:"词汇",sub:"用法",source:"历年高频",note:"下列哪句「冷める」用法正确？",stem:"冷める（さめる）",options:["スープが冷めてしまったので、温め直した。","部屋が冷めて暗くなった。","氷が冷めて水になった。","風邪が冷めて治った。"],answer:0,point:"冷める＝（热的东西）变凉",explain:"「冷める」指食物/液体变凉。融化用「溶ける」，房间变暗无关温度。"},
+{id:164,cat:"语法",sub:"语法形式",source:"2015·7真题",note:"选出最适合填入____的语法",stem:"私____、いちばん大切なのは家族です。",options:["にとって","について","によって","に対して"],answer:0,point:"～にとって＝对……来说",explain:"句意：对我来说，最重要的是家人。「～にとって」表示从某人的立场看。"},
+{id:165,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"日本の文化____レポートを書く。",options:["について","にとって","によって","として"],answer:0,point:"～について＝关于……",explain:"句意：写一篇关于日本文化的报告。「～について」＝就……（内容）。"},
+{id:166,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"子ども____は、やさしい言葉で話したほうがいい。",options:["に対して","にとって","によって","について"],answer:0,point:"～に対して＝对、针对",explain:"句意：对孩子说话最好用温柔的措辞。「～に対して」表示动作针对的对象。"},
+{id:167,cat:"语法",sub:"语法形式",source:"2023·7真题",note:"选出最适合填入____的语法",stem:"このビルは有名な建築家____設計された。",options:["によって","について","にとって","として"],answer:0,point:"～によって（被动施事）＝由……",explain:"句意：这栋楼由著名建筑师设计。被动句中表示动作者用「～によって」。"},
+{id:168,cat:"语法",sub:"语法形式",source:"2012·7真题",note:"选出最适合填入____的语法",stem:"明日、雨が降っ____、運動会は行われる。",options:["ても","たら","れば","なら"],answer:0,point:"～ても＝即使……也",explain:"句意：明天即使下雨，运动会也照常举行。「～ても」表示逆接的假定/确定条件。"},
+{id:169,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"たとえ失敗した____、もう一度やってみたい。",options:["としても","としたら","とすれば","とおりに"],answer:0,point:"たとえ～としても＝即使……也",explain:"句意：即使失败了，也想再试一次。「たとえ～としても」表示让步。"},
+{id:170,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"もし宝くじが当たった____、何に使いますか。",options:["としたら","としても","とともに","のうえで"],answer:0,point:"～としたら＝如果……的话",explain:"句意：如果中了彩票，你会用来做什么？「～としたら」表示假设。"},
+{id:171,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"健康のために、毎朝走る____。",options:["ことにした","ことになった","ところだ","ばかりだ"],answer:0,point:"～ことにする＝（自己）决定……",explain:"句意：为了健康，我决定每天早上跑步。自己做的决定用「ことにする」。"},
+{id:172,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"来月、大阪へ転勤する____。",options:["ことになった","ことにした","ようになった","ところだ"],answer:0,point:"～ことになる＝（被安排）……",explain:"句意：下个月要调到大阪了。非自己意志、由外部决定的结果用「ことになる」。"},
+{id:173,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"毎日、野菜を食べる____している。",options:["ように","ことに","ところに","つもりに"],answer:0,point:"～ようにする＝尽量……",explain:"句意：尽量每天吃蔬菜。「～ようにする」表示努力养成某种习惯。"},
+{id:174,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"夏休みは国へ帰ろう____。",options:["と思う","とする","という","とのことだ"],answer:0,point:"（意志形）＋と思う＝打算……",explain:"句意：暑假打算回国。「帰ろうと思う」表示说话人的打算。"},
+{id:175,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"来年、車を買う____です。",options:["つもり","はず","ところ","ばかり"],answer:0,point:"～つもりだ＝打算……",explain:"句意：打算明年买车。「～つもりだ」表示计划、意图。"},
+{id:176,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"彼は今日来る____だが、まだ来ない。",options:["はず","つもり","そう","ところ"],answer:0,point:"～はずだ＝照理应该……",explain:"句意：他今天应该会来，但还没来。「～はずだ」表示按理推断。"},
+{id:177,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"空が暗いので、もしかしたら雨が降る____。",options:["かもしれない","はずがない","わけがない","にきまっている"],answer:0,point:"～かもしれない＝也许……",explain:"句意：天阴了，也许会下雨。「もしかしたら～かもしれない」表示不确定的推测。"},
+{id:178,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"図書館の本は、来週までに返さ____。",options:["なければならない","なくてもいい","てはいけない","ないでください"],answer:0,point:"～なければならない＝必须……",explain:"句意：图书馆的书必须在下周前归还。表示义务、必须。"},
+{id:179,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"明日は休みだから、早く起き____。",options:["なくてもいい","なければならない","てはいけない","ないといけない"],answer:0,point:"～なくてもいい＝不必……",explain:"句意：明天放假，不用早起。「～なくてもいい」表示没有必要。"},
+{id:180,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"熱があるなら、病院へ行っ____。",options:["たほうがいい","てはいけない","たことがある","たばかりだ"],answer:0,point:"～たほうがいい＝最好……",explain:"句意：发烧的话最好去医院。「～たほうがいい」表示建议。"},
+{id:181,cat:"语法",sub:"语法形式",source:"2012·7真题",note:"选出最适合填入____的语法",stem:"ちょうど今から出かける____です。",options:["ところ","ばかり","つもり","あいだ"],answer:0,point:"（动词原形）＋ところだ＝正要……",explain:"句意：正要现在出门。「動詞辞書形＋ところだ」表示动作即将发生。"},
+{id:182,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"さっき昼ご飯を食べた____なので、おなかがすいていない。",options:["ばかり","ところ","だけ","しか"],answer:0,point:"（动词た形）＋ばかり＝刚刚……",explain:"句意：刚吃过午饭，所以不饿。「～たばかり」强调动作刚结束不久。"},
+{id:183,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"弟はゲーム____していて、勉強しない。",options:["ばかり","までに","ながら","とおり"],answer:0,point:"～ばかり＝净、光",explain:"句意：弟弟光打游戏，不学习。「名词＋ばかり」表示反复只做某事。"},
+{id:184,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"音楽を聞き____、勉強する。",options:["ながら","ながらも","たまま","あいだ"],answer:0,point:"（动词ます形）＋ながら＝一边……一边",explain:"句意：一边听音乐一边学习。「～ながら」表示同时进行两个动作。"},
+{id:185,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"くつをはいた____、部屋に入ってしまった。",options:["まま","ながら","きり","うちに"],answer:0,point:"～まま＝保持……的状态",explain:"句意：穿着鞋就进了房间。「～たまま」表示保持某状态不变。"},
+{id:186,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"熱いお茶は、冷めない____飲んでください。",options:["うちに","あいだに","までに","ところに"],answer:0,point:"～ないうちに＝趁着还没……",explain:"句意：热茶请趁没凉的时候喝。「～ないうちに」＝趁着还没……。"},
+{id:187,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"夏休みの____、北海道を旅行した。",options:["あいだに","うちに","までに","ところに"],answer:0,point:"～あいだに＝在……期间（之中某时）",explain:"句意：暑假期间去北海道旅行了。「（名词）の＋あいだに」表示在某段确定时间内。"},
+{id:188,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"日本語を勉強する____、毎日単語を覚えている。",options:["ために","ように","からに","ことに"],answer:0,point:"～ために＝为了……（目的）",explain:"句意：为了学日语，每天背单词。意志动词表目的用「～ために」。"},
+{id:189,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"後ろの人にも聞こえる____、大きな声で話した。",options:["ように","ために","ことに","ようで"],answer:0,point:"～ように＝为了能……",explain:"句意：为了让后面的人也听见，大声说了。可能/无意志动词表目的用「～ように」。"},
+{id:190,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"道が混んでいた____、約束に遅れた。",options:["ので","のに","なら","ても"],answer:0,point:"～ので＝因为（客观原因）",explain:"句意：因为路堵，所以约会迟到了。「～ので」表示客观原因。"},
+{id:191,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"昨日は食べ____て、おなかが痛くなった。",options:["すぎ","つづけ","はじめ","おわっ"],answer:0,point:"（动词ます形）＋すぎる＝过于……",explain:"句意：昨天吃太多，肚子疼了。「～すぎる」表示程度过分。"},
+{id:192,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"この薬は小さくて飲み____。",options:["やすい","にくい","がたい","かねる"],answer:0,point:"（动词ます形）＋やすい＝容易……",explain:"句意：这个药很小，容易吞服。「～やすい」＝容易做某事。"},
+{id:193,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"この字は小さくて読み____。",options:["にくい","やすい","たい","そう"],answer:0,point:"（动词ます形）＋にくい＝难以……",explain:"句意：这个字太小，难以读清。「～にくい」＝难做某事。"},
+{id:194,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"雨が3時間も降り____いる。",options:["つづけて","はじめて","おわって","だして"],answer:0,point:"（动词ます形）＋つづける＝持续……",explain:"句意：雨已经连续下了3个小时。「～つづける」表示动作持续。"},
+{id:195,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"壁に地図がはって____。",options:["ある","いる","おく","みる"],answer:0,point:"（他动词て形）＋ある＝（人为）……着的状态",explain:"句意：墙上贴着地图。他动词＋「てある」表示有意为之留下的状态。"},
+{id:196,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"窓が開い____ので、寒い。",options:["ている","てある","ておく","てみる"],answer:0,point:"（自动词て形）＋いる＝……着的状态",explain:"句意：窗户开着，所以冷。自动词＋「ている」表示自然状态的持续。"},
+{id:197,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"これから、もっと寒くなっ____でしょう。",options:["ていく","てくる","ておく","てある"],answer:0,point:"～ていく＝（今后）逐渐……",explain:"句意：今后会越来越冷吧。「～ていく」表示从现在向将来的变化。"},
+{id:198,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"最近、少しずつ日本語が分かっ____。",options:["てきた","ていった","ておいた","てあった"],answer:0,point:"～てくる＝（至今）逐渐……起来",explain:"句意：最近日语渐渐能懂了。「～てきた」表示从过去到现在的变化。"},
+{id:199,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"大切な書類をなくし____。",options:["てしまった","ておいた","てあった","ていった"],answer:0,point:"～てしまう＝（不小心/遗憾）……了",explain:"句意：把重要文件弄丢了。「～てしまう」表示动作完成，常含遗憾。"},
+{id:200,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"友達が宿題を手伝っ____。",options:["てくれた","てもらった","てあげた","ておいた"],answer:0,point:"～てくれる＝（别人）为我……",explain:"句意：朋友帮我做了作业。别人主动为我做用「～てくれる」。"},
+{id:201,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"私は先生に作文を直し____。",options:["てもらった","てくれた","てあげた","ていた"],answer:0,point:"～てもらう＝（我请别人）为我……",explain:"句意：我请老师帮我改了作文。我方请他人做用「～てもらう」。"},
+{id:202,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"私は妹に本を読ん____。",options:["であげた","でくれた","でもらった","でいた"],answer:0,point:"～てあげる＝（我）为别人……",explain:"句意：我给妹妹读了书。我为他人做用「～てあげる」。"},
+{id:203,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"兄が私に時計を____。",options:["くれた","あげた","もらった","やった"],answer:0,point:"くれる＝（别人）给我",explain:"句意：哥哥给了我手表。别人给“我（方）”东西用「くれる」。"},
+{id:204,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"私は友達にプレゼントを____。",options:["もらった","くれた","あげた","やった"],answer:0,point:"もらう＝（我从别人那里）得到",explain:"句意：我从朋友那里收到了礼物。「（私は）～にもらう」＝得到。"},
+{id:205,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"母は弟に部屋を掃除____。",options:["させた","られた","してくれた","された"],answer:0,point:"（使役）～させる＝让/叫……做",explain:"句意：妈妈让弟弟打扫房间。使役态表示让某人做某事。"},
+{id:206,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"こんだ電車の中で、足を踏ま____。",options:["れた","せた","させた","れさせた"],answer:0,point:"（被动）～れる＝被……",explain:"句意：在拥挤的电车里被踩了脚。被动态表示遭受。"},
+{id:207,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"子どものころ、毎日ピアノを練習____。",options:["させられた","させた","られた","してあげた"],answer:0,point:"（使役被动）～させられる＝被迫……",explain:"句意：小时候每天被逼着练钢琴。使役被动表示被迫、不情愿。"},
+{id:208,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"先生は今、研究室に____。",options:["いらっしゃいます","おります","まいります","いたします"],answer:0,point:"いらっしゃる＝いる的尊敬语",explain:"句意：老师现在在研究室。对老师用尊敬语「いらっしゃる」。「おる」是自谦语。"},
+{id:209,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"どうぞ、たくさん____ください。",options:["召し上がって","いただいて","拝見して","申して"],answer:0,point:"召し上がる＝食べる/飲む的尊敬语",explain:"句意：请多吃一点。请对方吃用尊敬语「召し上がる」。「いただく」是自谦语。"},
+{id:210,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"その件は、私が____。",options:["いたします","なさいます","くださいます","いらっしゃいます"],answer:0,point:"いたす＝する的自谦语",explain:"句意：那件事由我来做。说自己的动作用自谦语「いたす」。"},
+{id:211,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"お写真を____もよろしいですか。",options:["拝見して","ご覧になって","見られて","お見せして"],answer:0,point:"拝見する＝見る的自谦语",explain:"句意：我可以看看您的照片吗？看（自己的动作）用自谦语「拝見する」。"},
+{id:212,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"重そうですね。荷物を____しましょうか。",options:["お持ち","ご持ち","お持って","持ちに"],answer:0,point:"お＋（ます形）＋する＝自谦",explain:"句意：看起来很重，我帮您拿吧。「お持ちする」是「持つ」的自谦表达。"},
+{id:213,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"おなかがすいたので、____食べたい。",options:["何でも","何も","何が","何より"],answer:0,point:"疑问词＋でも＝无论……都",explain:"句意：肚子饿了，什么都想吃。「何でも」＝什么都。「何も＋否定」才是“什么都不”。"},
+{id:214,cat:"语法",sub:"语法形式",source:"2012·7真题",note:"选出最适合填入____的语法",stem:"部屋に____いるようだ。だれかの声が聞こえる。",options:["だれか","だれも","だれでも","だれが"],answer:0,point:"疑问词＋か＝某……",explain:"句意：房间里好像有人。「だれか」＝有谁、某人。"},
+{id:215,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"朝から____食べていないので、おなかがすいた。",options:["何も","何か","何でも","何が"],answer:0,point:"疑问词＋も＋否定＝什么都不",explain:"句意：从早上什么都没吃，所以饿了。「何も＋ない」＝什么都不/没。"},
+{id:216,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"「こころ」____小説を読んだことがある。",options:["という","といって","として","とする"],answer:0,point:"～という＝叫做……的",explain:"句意：读过一本叫《心》的小说。「（名前）という＋名词」＝叫做……的……。"},
+{id:217,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"バスより電車の____が速い。",options:["ほう","はず","より","ところ"],answer:0,point:"～のほうが＝……更……",explain:"句意：比起公交，电车更快。比较时用「AよりBのほうが～」。"},
+{id:218,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"今年の冬は、去年____寒くない。",options:["ほど","より","くらい","だけ"],answer:0,point:"～ほど～ない＝不如……",explain:"句意：今年冬天不如去年冷。「AはBほど～ない」＝A不如B那么……。"},
+{id:219,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"富士山に登っ____がありますか。",options:["たこと","ること","ところ","つもり"],answer:0,point:"～たことがある＝曾经……",explain:"句意：你爬过富士山吗？「～たことがある」表示过去的经历。"},
+{id:220,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"妹は外国へ行き____ている。",options:["たがっ","たく","たい","たがら"],answer:0,point:"～たがる＝（第三人称）想……",explain:"句意：妹妹想去国外。第三人称的愿望用「～たがる」。"},
+{id:221,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"子どものころ、自分の部屋____ほしかった。",options:["が","を","に","で"],answer:0,point:"～がほしい＝想要……",explain:"句意：小时候很想要自己的房间。「～がほしい」用助词「が」。"},
+{id:222,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"この店は安い____、おいしい。",options:["し","て","たり","ところ"],answer:0,point:"～し＝既……又……（列举理由）",explain:"句意：这家店又便宜又好吃。「～し」并列叙述理由/特征。"},
+{id:223,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"明日、雨が降る____まだ分からない。",options:["かどうか","かもしれない","という","ように"],answer:0,point:"～かどうか＝是否……",explain:"句意：明天会不会下雨还不知道。「～かどうか」表示“是否”。"},
+{id:224,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"年をとって、小さい字が見え____。",options:["なくなった","ないでいた","なかった","ずにいた"],answer:0,point:"～なくなる＝变得不……",explain:"句意：上了年纪，小字看不见了。「（可能形）＋なくなる」＝变得不能……。"},
+{id:225,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"部屋に入って、電気を____。",options:["つけた","ついた","きえた","とまった"],answer:0,point:"他动词 つける＝（人）打开",explain:"句意：进了房间，把灯打开了。人主动开灯用他动词「つける」。「つく」是自动词。"},
+{id:226,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"急に部屋の電気が____。",options:["消えた","消した","つけた","とめた"],answer:0,point:"自动词 消える＝（灯自己）灭",explain:"句意：房间的灯突然灭了。灯自己灭用自动词「消える」。「消す」是他动词。"},
+{id:227,cat:"语法",sub:"语法形式",source:"2017·7真题",note:"选出最适合填入____的语法",stem:"どこかでいいにおい____。",options:["がする","をする","である","になる"],answer:0,point:"～がする＝（感觉到）……",explain:"句意：哪里有股好闻的味道。气味、声音、味道等感觉用「～がする」。"},
+{id:228,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"机の上に、本やノート____が置いてある。",options:["など","だけ","しか","ほど"],answer:0,point:"～など＝……等等",explain:"句意：桌上放着书、本子等。「～など」表示列举的省略。"},
+{id:229,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"レポートは金曜日____出してください。",options:["までに","まで","から","ごろ"],answer:0,point:"～までに＝在……之前（截止）",explain:"句意：报告请在周五前交。「までに」表示截止时点；「まで」表示持续到。"},
+{id:230,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"駅____ずっと走ってきた。",options:["から","までに","ごろ","だけ"],answer:0,point:"～から＝从……（起点）",explain:"句意：从车站一直跑过来的。「から」表示起点。"},
+{id:231,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"忙しくて、食事をする時間____ない。",options:["さえ","だけ","ばかり","など"],answer:0,point:"～さえ～ない＝连……都不",explain:"句意：忙得连吃饭的时间都没有。「～さえ」表示极端举例“连……”。"},
+{id:232,cat:"语法",sub:"语法形式",source:"2015·7真题",note:"选出最适合填入____的语法",stem:"朝ご飯を食べ____、学校に行った。",options:["ずに","ないと","なくて","ないので"],answer:0,point:"～ずに＝没有……（就）",explain:"句意：没吃早饭就去学校了。「～ずに」＝不做前项就做后项，等于「～ないで」。"},
+{id:233,cat:"语法",sub:"语法形式",source:"2012·7真题",note:"选出最适合填入____的语法",stem:"____おいしいケーキは、初めて食べた。",options:["こんなに","そんなに","あんなに","どんなに"],answer:0,point:"こんなに＝这么……",explain:"句意：这么好吃的蛋糕还是第一次吃。说话人就眼前事物用「こんなに」。"},
+{id:234,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"明日は ＿① ＿② ＿★(③)＿ ＿④ 行われます。",options:["試合は","降っても","たとえ","雨が"],answer:1,point:"たとえ～ても＝即使……也",explain:"正确排序：たとえ→雨が→降っても→試合は。即「明日はたとえ雨が降っても試合は行われます」。★(③)＝「降っても」。"},
+{id:235,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"この町に ＿① ＿② ＿★(③)＿ ＿④ よく分からない。",options:["道が","ばかりなので","引っ越して","きた"],answer:1,point:"～たばかり＝刚刚……",explain:"正确排序：引っ越して→きた→ばかりなので→道が。即「引っ越してきたばかりなので道がよく分からない」。★(③)＝「ばかりなので」。"},
+{id:236,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"毎日練習して、＿① ＿② ＿★(③)＿ ＿④ 。",options:["なった","ように","自転車に","乗れる"],answer:1,point:"～ようになる＝变得能……",explain:"正确排序：自転車に→乗れる→ように→なった。即「自転車に乗れるようになった」。★(③)＝「ように」。"},
+{id:237,cat:"语法",sub:"句子组合",source:"2012·7真题",note:"将词组排序，选出 ★ 处应填的项",stem:"荷物は ＿① ＿② ＿★(③)＿ ＿④ と思います。",options:["だろう","着く","多分","明日には"],answer:1,point:"多分～だろう＝大概……吧",explain:"正确排序：多分→明日には→着く→だろう。即「多分明日には着くだろうと思います」。★(③)＝「着く」。"},
+{id:238,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"今年の冬は ＿① ＿★(②)＿ ＿③ ＿④ 。",options:["寒く","ほど","去年","ない"],answer:1,point:"～ほど～ない＝不如……",explain:"正确排序：去年→ほど→寒く→ない。即「今年の冬は去年ほど寒くない」。★(②)＝「ほど」。"},
+{id:239,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"先生は ＿① ＿② ＿★(③)＿ ＿④ 。",options:["せた","読ま","学生に","本を"],answer:1,point:"使役 ～せる＝让……做",explain:"正确排序：学生に→本を→読ま→せた。即「学生に本を読ませた」。★(③)＝「読ま」。"},
+{id:240,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"熱があるなら ＿① ＿② ＿★(③)＿ ＿④ ですよ。",options:["ほうがいい","行った","早く","病院へ"],answer:1,point:"～たほうがいい＝最好……",explain:"正确排序：早く→病院へ→行った→ほうがいい。即「早く病院へ行ったほうがいい」。★(③)＝「行った」。"},
+{id:241,cat:"语法",sub:"句子组合",source:"历年高频",note:"将词组排序，选出 ★ 处应填的项",stem:"＿① ＿② ＿★(③)＿ ＿④ 毎日漢字を覚えている。",options:["ために","なる","日本語が","上手に"],answer:1,point:"～ために＝为了……",explain:"正确排序：日本語が→上手に→なる→ために。即「日本語が上手になるために毎日漢字を覚えている」。★(③)＝「なる」。"},
+{id:242,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"日本語を勉強する____、この本がいいですよ。",options:["なら","たら","ば","と"],answer:0,point:"～なら＝（针对话题）如果……就",explain:"句意：要学日语的话，这本书不错。就对方提出的话题给建议，用「～なら」。"},
+{id:243,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"春に____、桜が咲く。",options:["なると","なるので","なるのに","なるけど"],answer:0,point:"～と＝一……就……（自然规律）",explain:"句意：一到春天樱花就开。表示自然、必然的因果用「～と」。"},
+{id:244,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"今日は天気もいい____、どこかへ出かけよう。",options:["し","のに","ても","ながら"],answer:0,point:"～し＝（列举理由）……又……",explain:"句意：今天天气又好，出去走走吧。「～し」列举做某事的理由。"},
+{id:245,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"先生は学生に静かにする____言った。",options:["ように","ことに","そうに","みたいに"],answer:0,point:"～ように言う＝（转达）让……",explain:"句意：老师叫学生安静。表示命令/请求的转达用「～ように言う」。"},
+{id:246,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"ここでは写真を撮る____。",options:["ことができる","ことがある","ようになる","ところだ"],answer:0,point:"～ことができる＝可以、能够",explain:"句意：这里可以拍照。「～ことができる」表示可能、被允许。"},
+{id:247,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"疲れているなら、少し休ん____。",options:["だらどうですか","でもいいですか","でばかりですか","だかどうですか"],answer:0,point:"～たらどうですか＝……怎么样（建议）",explain:"句意：累的话，休息一下怎么样？「～たらどうですか」用于提建议。"},
+{id:248,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"ここでたばこを吸っ____。",options:["てはいけない","てもいい","たほうがいい","てください"],answer:0,point:"～てはいけない＝不可以……",explain:"句意：这里不可以吸烟。「～てはいけない」表示禁止。"},
+{id:249,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"もう、あの店には行く____ない。",options:["つもりは","はずは","ことは","ところは"],answer:0,point:"～つもりはない＝不打算……",explain:"句意：再也不打算去那家店了。「～つもりはない」表示没有那种打算。"},
+{id:250,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"子どもが新しいおもちゃを____ている。",options:["ほしがっ","ほしく","ほしい","ほしさ"],answer:0,point:"～をほしがる＝（第三人称）想要",explain:"句意：孩子想要新玩具。第三人称“想要”用「ほしがる」，且宾语用「を」。"},
+{id:251,cat:"语法",sub:"语法形式",source:"历年高频",note:"选出最适合填入____的语法",stem:"もう遅いから、そろそろ家に帰ら____。",options:["なくては","なくても","ないでも","ないこそ"],answer:0,point:"～なくては（ならない）＝必须……",explain:"句意：已经晚了，差不多得回家了。「～なくては」是口语中“必须”的省略说法。"}
+];
+
+const LS='n3quiz_v1';
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(LS))||def()}catch(e){return def()}}
+function def(){return{done:{},correct:{},wrong:{},starred:{}}}
+function save(){localStorage.setItem(LS,JSON.stringify(state))}
+let session=null;
+
+function renderHome(){
+  document.getElementById('totalQ').textContent=BANK.length;
+  const done=Object.keys(state.done).length;
+  const corr=Object.keys(state.correct).length;
+  const err=Object.keys(state.wrong).length;
+  const star=Object.keys(state.starred).length;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sAcc').textContent=done? Math.round(corr/done*100)+'%':'—';
+  document.getElementById('sErr').textContent=err;
+  document.getElementById('sStar').textContent=star;
+  document.getElementById('errCount2').textContent=err?('（'+err+'题）'):'';
+  renderTopics('vocabTopics',['汉字读音','汉字写法','文脉规定','近义替换','用法']);
+  renderTopics('grammarTopics',['语法形式','句子组合']);
+}
+function renderTopics(elId,subs){
+  const el=document.getElementById(elId);el.innerHTML='';
+  subs.forEach(s=>{
+    const items=BANK.filter(q=>q.sub===s);
+    if(!items.length)return;
+    const div=document.createElement('div');
+    div.className='topic card';
+    div.onclick=()=>startQuizSub(s);
+    div.innerHTML='<span class="tn">'+s+'</span><span class="tc">'+items.length+'题</span>';
+    el.appendChild(div);
+  });
+}
+function startQuizSub(sub){launch(BANK.filter(q=>q.sub===sub).map(q=>q.id),'sub:'+sub);}
+function startQuiz(mode){
+  let ids;
+  if(mode==='all'){ids=BANK.map(q=>q.id);}
+  else if(mode==='random'){ids=shuffle(BANK.map(q=>q.id)).slice(0,Math.min(20,BANK.length));}
+  else if(mode==='mistakes'){ids=Object.keys(state.wrong).map(Number);if(!ids.length){alert('错题本是空的，先去做几道题吧～');return;}}
+  else if(mode==='starred'){ids=Object.keys(state.starred).map(Number);if(!ids.length){alert('还没有收藏的题目。答题时点左下角 ☆ 收藏重点题。');return;}}
+  launch(ids,mode);
+}
+function launch(ids,mode){
+  session={ids,i:0,mode,sCorrect:0};
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  showQ();
+}
+function showQ(){
+  const q=byId(session.ids[session.i]);
+  const total=session.ids.length;
+  document.getElementById('progFill').style.width=((session.i)/total*100)+'%';
+  document.getElementById('qMeta').textContent='第 '+(session.i+1)+' / '+total+' 题';
+  document.getElementById('qTags').innerHTML='<span class="tag cat">'+q.cat+'</span><span class="tag">'+q.sub+'</span><span class="tag">'+q.source+'</span>';
+  document.getElementById('qNote').textContent=q.note;
+  document.getElementById('qStem').innerHTML=fmtStem(q.stem);
+  const optsEl=document.getElementById('qOpts');optsEl.innerHTML='';
+  q.options.forEach((o,idx)=>{
+    const d=document.createElement('div');
+    d.className='opt';
+    d.innerHTML='<span class="idx">'+(idx+1)+'</span><span>'+o+'</span>';
+    d.onclick=()=>choose(idx,d);
+    optsEl.appendChild(d);
+  });
+  document.getElementById('qFeedback').classList.remove('show');
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('nextBtn').textContent=(session.i===total-1)?'查看结果 →':'下一题 →';
+  const sb=document.getElementById('starBtn');
+  if(state.starred[q.id]){sb.classList.add('on');sb.textContent='★';}else{sb.classList.remove('on');sb.textContent='☆';}
+}
+function fmtStem(s){
+  return s.replace(/【([^】]+)】/g,'<span class="hl">$1</span>').replace(/____/g,'<span class="blank">______</span>').replace(/★/g,'<span class="star">★</span>');
+}
+function choose(idx,el){
+  const q=byId(session.ids[session.i]);
+  document.querySelectorAll('#qOpts .opt').forEach((o,i)=>{o.classList.add('disabled');if(i===q.answer)o.classList.add('correct');});
+  const ok=(idx===q.answer);
+  if(!ok)el.classList.add('wrong');
+  state.done[q.id]=1;
+  if(ok){state.correct[q.id]=1;delete state.wrong[q.id];session.sCorrect++;}
+  else{state.wrong[q.id]=1;delete state.correct[q.id];}
+  save();
+  const head=document.getElementById('fbHead');
+  head.className='fb-head '+(ok?'ok':'no');
+  head.textContent=ok?'✓ 答对了':'✗ 答错了 — 正确答案：'+(q.answer+1);
+  document.getElementById('fbBody').innerHTML='<span class="pt">考点 · '+q.point+'</span><br>'+q.explain+'<div class="src">来源：'+q.source+'</div>';
+  document.getElementById('qFeedback').classList.add('show');
+  document.getElementById('nextBtn').disabled=false;
+}
+function nextQ(){if(session.i<session.ids.length-1){session.i++;showQ();}else{showResult();}}
+function toggleStar(){
+  const q=byId(session.ids[session.i]);
+  if(state.starred[q.id])delete state.starred[q.id];else state.starred[q.id]=1;
+  save();
+  const sb=document.getElementById('starBtn');
+  if(state.starred[q.id]){sb.classList.add('on');sb.textContent='★';}else{sb.classList.remove('on');sb.textContent='☆';}
+}
+function showResult(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  const n=session.ids.length,c=session.sCorrect,pct=Math.round(c/n*100);
+  document.getElementById('rScore').textContent=c+' / '+n;
+  let msg;
+  if(pct>=90)msg='太棒了，这块掌握得很扎实 💪';
+  else if(pct>=70)msg='不错，错题已收进错题本，再巩固一下';
+  else msg='这一组要重点复习，建议练「错题集」';
+  document.getElementById('rSub').textContent='正确率 '+pct+'% · '+msg;
+  const wrongNow=session.ids.filter(id=>state.wrong[id]).length;
+  document.getElementById('reviewErrBtn').style.display=wrongNow?'inline-block':'none';
+  renderHome();
+}
+function goHome(){
+  session=null;
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  renderHome();
+}
+function resetProgress(){if(confirm('确定清空所有答题进度、错题本和收藏吗？此操作不可撤销。')){state=def();save();renderHome();}}
+function byId(id){return BANK.find(q=>q.id===id)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+renderHome();
+</script>
+</body>
+</html>
